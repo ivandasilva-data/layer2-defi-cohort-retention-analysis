@@ -1,10 +1,10 @@
 WITH tx_level AS (
     SELECT 
         tx_hash,
-        tx_from AS user_address,
+        tx_from AS initiating_address,
         date_trunc('month', block_time) AS activity_month,
         COUNT(*) AS trade_hops,
-        MAX(amount_usd) AS tx_volume_usd
+        MAX(amount_usd) AS estimated_tx_volume_usd
     FROM dex.trades
     WHERE blockchain = 'base'
       AND project = 'aerodrome'
@@ -13,36 +13,36 @@ WITH tx_level AS (
       AND amount_usd > 0
     GROUP BY 1, 2, 3
 ),
-user_monthly AS (
+address_monthly AS (
     SELECT 
-        user_address,
+        initiating_address,
         activity_month,
         COUNT(*) AS unique_txs,
         SUM(trade_hops) AS total_hops,
-        SUM(tx_volume_usd) AS volume_usd
+        SUM(estimated_tx_volume_usd) AS volume_usd
     FROM tx_level
     GROUP BY 1, 2
 ),
-user_first_seen AS (
+address_first_observed AS (
     SELECT 
-        user_address,
+        initiating_address,
         activity_month,
         unique_txs,
         total_hops,
         volume_usd,
-        MIN(activity_month) OVER (PARTITION BY user_address) AS first_month
-    FROM user_monthly
+        MIN(activity_month) OVER (PARTITION BY initiating_address) AS first_observed_month
+    FROM address_monthly
 )
 SELECT 
     activity_month,
     CASE 
-        WHEN activity_month = first_month THEN 'New Address'
+        WHEN activity_month = first_observed_month THEN 'New Address (In-Window)'
         ELSE 'Returning Address'
-    END AS user_type,
-    COUNT(DISTINCT user_address) AS active_addresses,
+    END AS address_type,
+    COUNT(DISTINCT initiating_address) AS active_addresses,
     SUM(unique_txs) AS unique_transactions,
     SUM(total_hops) AS dex_trade_records,
-    ROUND(SUM(volume_usd) / 1e9, 2) AS volume_billions_usd
-FROM user_first_seen
+    ROUND(SUM(volume_usd) / 1e9, 2) AS estimated_volume_billions_usd
+FROM address_first_observed
 GROUP BY 1, 2
 ORDER BY 1 ASC, 2 ASC
