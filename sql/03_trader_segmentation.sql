@@ -1,10 +1,10 @@
 WITH tx_level AS (
     SELECT 
         tx_hash,
-        tx_from AS user_address,
+        tx_from AS initiating_address,
         date_trunc('month', block_time) AS activity_month,
         COUNT(*) AS trade_hops,
-        MAX(amount_usd) AS tx_volume_usd
+        MAX(amount_usd) AS estimated_tx_volume_usd
     FROM dex.trades
     WHERE blockchain = 'base'
       AND project = 'aerodrome'
@@ -13,12 +13,12 @@ WITH tx_level AS (
       AND amount_usd > 0
     GROUP BY 1, 2, 3
 ),
-user_totals AS (
+address_totals AS (
     SELECT 
-        user_address,
+        initiating_address,
         COUNT(*) AS unique_txs,
         SUM(trade_hops) AS total_hops,
-        SUM(tx_volume_usd) AS total_volume_usd,
+        SUM(estimated_tx_volume_usd) AS total_volume_usd,
         COUNT(DISTINCT activity_month) AS active_months
     FROM tx_level
     GROUP BY 1
@@ -30,16 +30,16 @@ segmented AS (
             WHEN unique_txs BETWEEN 2 AND 10 THEN '2. Casual Address (2-10 txs)'
             WHEN unique_txs BETWEEN 11 AND 50 THEN '3. Active Address (11-50 txs)'
             ELSE '4. High-Frequency / Automated (>50 txs)'
-        END AS trader_segment,
-        user_address,
+        END AS address_segment,
+        initiating_address,
         unique_txs,
         total_hops,
         total_volume_usd,
         active_months
-    FROM user_totals
+    FROM address_totals
 )
 SELECT 
-    trader_segment,
+    address_segment,
     COUNT(*) AS address_count,
     ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS pct_of_addresses,
     SUM(unique_txs) AS unique_transactions,
