@@ -1,6 +1,6 @@
 WITH user_activity AS (
     SELECT DISTINCT
-        tx_from AS user_address,
+        tx_from AS initiating_address,
         date_trunc('month', block_time) AS activity_month
     FROM dex.trades
     WHERE blockchain = 'base'
@@ -11,32 +11,32 @@ WITH user_activity AS (
 ),
 user_cohorts AS (
     SELECT 
-        user_address,
+        initiating_address,
         activity_month,
-        MIN(activity_month) OVER (PARTITION BY user_address) AS cohort_month
+        MIN(activity_month) OVER (PARTITION BY initiating_address) AS cohort_month
     FROM user_activity
 ),
 cohort_metrics AS (
     SELECT 
         cohort_month,
         date_diff('month', cohort_month, activity_month) AS month_number,
-        COUNT(DISTINCT user_address) AS active_users
+        COUNT(DISTINCT initiating_address) AS active_addresses
     FROM user_cohorts
     GROUP BY 1, 2
 ),
 cohort_sizes AS (
     SELECT 
         cohort_month,
-        active_users AS initial_users
+        active_addresses AS initial_addresses
     FROM cohort_metrics
     WHERE month_number = 0
 )
 SELECT 
     cm.cohort_month,
-    cs.initial_users,
+    cs.initial_addresses,
     cm.month_number,
-    cm.active_users,
-    ROUND(cm.active_users * 100.0 / cs.initial_users, 2) AS retention_rate_pct
+    cm.active_addresses,
+    ROUND(cm.active_addresses * 100.0 / cs.initial_addresses, 2) AS retention_rate_pct
 FROM cohort_metrics cm
 INNER JOIN cohort_sizes cs 
     ON cm.cohort_month = cs.cohort_month
