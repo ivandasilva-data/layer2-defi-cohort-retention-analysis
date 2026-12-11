@@ -1,6 +1,6 @@
 # Aerodrome Finance (Base L2) — User Retention, Cohort Analysis & Address Segmentation
 
-![Static Badge](img.shields.io/badge/SQL-DuneSQL-orange) ![Static Badge](img.shields.io/badge/BI-Power_BI-yellow) ![Static Badge](img.shields.io/badge/Network-Base_L2-blue)
+![Static Badge](https://img.shields.io/badge/SQL-DuneSQL-orange) ![Static Badge](https://img.shields.io/badge/BI-Power_BI-yellow) ![Static Badge](https://img.shields.io/badge/Network-Base_L2-blue)
 
 ## Executive Summary
 On-chain product and growth analysis of **Aerodrome Finance** on **Base Layer 2** (Jan 2024 – Nov 2026) using **DuneSQL** and **Power BI** to evaluate address retention cohorts, acquisition vs. returning address dynamics, and transaction-level Pareto concentration across **5.01M unique initiating addresses (`tx_from`)**, **356.58M unique transactions (`tx_hash`)**, and **$446.20B in deduplicated swap volume** (**442.04M total `dex.trades` pool-hop records**):
