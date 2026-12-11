@@ -13,9 +13,16 @@ On-chain product and growth analysis of **Aerodrome Finance** on **Base Layer 2*
 
 ## Interactive Power BI Dashboard
 
-![Aerodrome Finance Power BI Dashboard](images/dashboard_overview.png)
+### 1. Acquisition Cohort Retention Matrix
+![Monthly Acquisition Cohort Retention Matrix](images/01_cohort_heatmap.png)
 
-* **Source File:** [`powerbi/aerodrome_cohort_analysis.pbix`](powerbi/aerodrome_cohort_analysis.pbix)
+### 2. Monthly Growth: New vs. Returning Addresses
+![Monthly Active Traders: New vs. Returning Addresses](images/02_monthly_growth.png)
+
+### 3. Behavioral Segmentation & Pareto Concentration
+![Trader Concentration by Segment](images/03_pareto_segmentation.png)
+
+* **Interactive Source File:** [`powerbi/aerodrome_cohort_analysis.pbix`](powerbi/aerodrome_cohort_analysis.pbix)
 
 ---
 
